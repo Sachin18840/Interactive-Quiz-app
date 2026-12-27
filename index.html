@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 550px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-header h2 {
+            color: #1e3c72;
+            font-size: 1.4rem;
+        }
+
+        .progress-text {
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: #333333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #eef4ff;
+            border-color: #1a73e8;
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .quiz-footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            background: #1a73e8;
+            color: #ffffff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+
+        .btn-primary:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            color: #1e3c72;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #e8f0fe;
+            color: #1a73e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px auto;
+            border: 4px solid #1a73e8;
+        }
+
+        .result-message {
+            color: #555;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Quiz Section -->
+        <div id="quiz-box">
+            <div class="quiz-header">
+                <h2>Web Development Quiz</h2>
+                <span class="progress-text" id="progress">Question 1 of 5</span>
+            </div>
+
+            <div class="question-text" id="question">Question loads here...</div>
+
+            <div class="options-list" id="options">
+                <!-- Options generated via JS -->
+            </div>
+
+            <div class="quiz-footer">
+                <button class="btn-primary" id="next-btn" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-screen" id="result-box">
+            <h2>Quiz Completed!</h2>
+            <div class="score-circle" id="score-display">0 / 5</div>
+            <p class="result-message" id="result-msg">Great effort!</p>
+            <button class="btn-primary" onclick="restartQuiz()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Language",
+                    "Home Tool Markup Language"
+                ],
+                answer: 0
+            },
+            {
+                question: "2. Which CSS property is used to change the text color of an element?",
+                options: [
+                    "font-color",
+                    "text-color",
+                    "color",
+                    "fgcolor"
+                ],
+                answer: 2
+            },
+            {
+                question: "3. Which symbol is used for single-line comments in JavaScript?",
+                options: [
+                    "<!-- -->",
+                    "//",
+                    "/* */",
+                    "#"
+                ],
+                answer: 1
+            },
+            {
+                question: "4. Which HTML tag is used to link an external JavaScript file?",
+                options: [
+                    "<js>",
+                    "<javascript>",
+                    "<link>",
+                    "<script>"
+                ],
+                answer: 3
+            },
+            {
+                question: "5. How do you select an element with id 'demo' in CSS?",
+                options: [
+                    ".demo",
+                    "#demo",
+                    "*demo",
+                    "demo"
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById("question");
+        const optionsEl = document.getElementById("options");
+        const progressEl = document.getElementById("progress");
+        const nextBtn = document.getElementById("next-btn");
+        const quizBox = document.getElementById("quiz-box");
+        const resultBox = document.getElementById("result-box");
+        const scoreDisplay = document.getElementById("score-display");
+        const resultMsg = document.getElementById("result-msg");
+
+        function loadQuestion() {
+            nextBtn.disabled = true;
+            optionsEl.innerHTML = "";
+
+            const currentData = quizData[currentQuestion];
+            questionEl.textContent = currentData.question;
+            progressEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+            currentData.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.textContent = option;
+                button.classList.add("option-btn");
+                button.addEventListener("click", () => selectOption(button, index));
+                optionsEl.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedBtn, selectedIndex) {
+            const correctIndex = quizData[currentQuestion].answer;
+            const allButtons = optionsEl.querySelectorAll(".option-btn");
+
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add("correct");
+                score++;
+            } else {
+                selectedBtn.classList.add("wrong");
+                allButtons[correctIndex].classList.add("correct");
+            }
+
+            nextBtn.disabled = false;
+            nextBtn.textContent = currentQuestion === quizData.length - 1 ? "Show Result" : "Next Question";
+        }
+
+        nextBtn.addEventListener("click", () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            quizBox.style.display = "none";
+            resultBox.style.display = "block";
+            scoreDisplay.textContent = `${score} / ${quizData.length}`;
+
+            if (score === quizData.length) {
+                resultMsg.textContent = "Excellent! You got all answers right!";
+            } else if (score >= 3) {
+                resultMsg.textContent = "Good job! You passed the quiz.";
+            } else {
+                resultMsg.textContent = "Keep practicing and try again!";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            resultBox.style.display = "none";
+            quizBox.style.display = "block";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
